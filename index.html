@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>Personal Profile Card</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f4f6fb;
+      --card: #ffffff;
+      --text: #182033;
+      --muted: #69748a;
+      --accent: #6658e8;
+      --chip: #f0efff;
+      --border: #e7e9f1;
+      --shadow: 0 24px 70px rgb(30 38 72 / 12%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    body.dark {
+      color-scheme: dark;
+      --page: #111522;
+      --card: #1b2132;
+      --text: #f0f2fa;
+      --muted: #a4aec3;
+      --accent: #a69cff;
+      --chip: #2a2945;
+      --border: #30384c;
+      --shadow: 0 24px 70px rgb(0 0 0 / 30%);
+    }
+
+    .profile-card {
+      position: relative;
+      width: min(100%, 420px);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .card-top {
+      height: 132px;
+      position: relative;
+      background: radial-gradient(circle at 80% 20%, #a99fff 0, transparent 33%),
+                  linear-gradient(125deg, #6658e8, #8c7cf4 58%, #c2b8ff);
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 17px;
+      right: 17px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgb(255 255 255 / 55%);
+      border-radius: 50%;
+      background: rgb(255 255 255 / 18%);
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+      transition: background-color 180ms ease, transform 180ms ease;
+    }
+
+    .theme-toggle:hover { background: rgb(255 255 255 / 30%); transform: scale(1.05); }
+    .theme-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    .content { padding: 0 30px 30px; }
+
+    .avatar {
+      position: relative;
+      z-index: 1;
+      width: 130px;
+      height: 130px;
+      margin-top: -65px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      overflow: visible;
+      border: 5px solid var(--card);
+      border-radius: 50%;
+      background: var(--chip);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 2.5rem;
+      font-weight: 750;
+      letter-spacing: -0.06em;
+    }
+
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .avatar-art { width: 100%; height: 100%; display: block; }
+    .avatar-initials { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; }
+
+    .heading-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.04em; }
+    .role { margin: 5px 0 0; color: var(--muted); font-size: 0.98rem; }
+
+    .theme-icon { font-size: 1.15rem; line-height: 1; }
+
+    .divider { height: 1px; margin: 25px 0 21px; background: var(--border); }
+    h2 { margin: 0 0 13px; font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+    .skills { display: flex; flex-wrap: wrap; gap: 9px; }
+    .skill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 650;
+    }
+
+    .social-links { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 9px; margin-top: 0; }
+    .social-link {
+      width: 44px;
+      height: 44px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--text);
+      background: var(--card);
+      text-decoration: none;
+      transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+    }
+    .social-link:hover { border-color: var(--accent); color: var(--accent); }
+    .social-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .social-link svg { width: 20px; height: 20px; fill: currentColor; }
+
+    .note { margin: 20px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
+
+    /* Contact form (collapsed until the button is clicked, so the card stays short) */
+    .contact { margin-top: 20px; }
+    .contact-toggle {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--accent);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+    .contact-toggle:hover { border-color: var(--accent); }
+    .contact-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+    /* Flip card: .scene gives depth, .card-inner rotates, the two .profile-card faces share one cell */
+    .scene { width: min(100%, 420px); perspective: 1400px; }
+    .card-inner { display: grid; transform-style: preserve-3d; transition: transform 700ms cubic-bezier(.4, .2, .2, 1); }
+    .card-inner.flipped { transform: rotateY(180deg); }
+    .card-inner > .profile-card {
+      grid-area: 1 / 1;
+      width: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .profile-card.back { transform: rotateY(180deg); }
+    .card-top.short { height: 84px; }
+    .back-content { padding: 22px 30px 30px; }
+    .back-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .back-head h2 { margin: 0; }
+    .back-btn {
+      min-height: 44px;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--accent);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .back-btn:hover { border-color: var(--accent); }
+    .back-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .contact-form { display: grid; gap: 12px; }
+    .field { display: grid; gap: 5px; }
+    .req { color: #d93a4a; }
+    body.dark .req { color: #ff8a96; }
+    .field label { font-size: 0.8rem; font-weight: 650; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+    }
+    .field textarea { min-height: 84px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); outline: none; box-shadow: none; }
+    .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--border); outline: none; box-shadow: none; }
+    .field input[aria-invalid="true"]:focus, .field textarea[aria-invalid="true"]:focus { border-color: var(--accent); }
+    .field-error { min-height: 1em; margin: 0; color: #d93a4a; font-size: 0.78rem; }
+    body.dark .field-error { color: #ff8a96; }
+
+    .send-btn {
+      min-height: 44px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .send-btn:disabled { background: #e5e7eb; color: #8a8f9b; border-color: #d1d5db; box-shadow: none; cursor: not-allowed; opacity: 1; }
+    body.dark .send-btn { color: #111522; }
+    .send-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .success-popup { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; border-radius: inherit; background: rgb(17 21 34 / 45%); backdrop-filter: blur(2px); z-index: 5; }
+    .success-popup[hidden] { display: none; }
+    .success-box { display: grid; justify-items: center; gap: 10px; padding: 24px 22px; border-radius: 18px; background: var(--card); color: var(--text); box-shadow: var(--shadow); text-align: center; font-weight: 650; animation: pop 220ms ease-out; }
+    .success-check { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1.4rem; }
+    body.dark .success-check { color: #111522; }
+    @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
+    @media (max-width: 380px) {
+      .content { padding-right: 22px; padding-left: 22px; }
+      .heading-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+   <div class="card-inner" id="card-inner">
+  <main class="profile-card front" id="front" aria-labelledby="profile-name">
+    <div class="card-top" aria-hidden="true"></div>
+    <div class="content">
+      <div class="avatar" aria-hidden="true">
+        <span class="avatar-initials" aria-hidden="true"><svg class="avatar-art" viewBox="0 0 120 120"><circle cx="60" cy="46" r="21" fill="currentColor"/><path d="M18 120c0-26 19-44 42-44s42 18 42 44Z" fill="currentColor"/></svg></span>
+      </div>
+      <div class="heading-row">
+        <div>
+          <h1 id="profile-name">Prachi Jamgaonkar</h1>
+          <p class="role">Full Stack Developer</p>
+        </div>
+        <nav class="social-links" aria-label="Social profiles">
+          <a class="social-link" href="https://github.com/prachiijamgaonkar" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.21 3.26.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.62 5.23-5.11 5.51.4.35.76 1.03.76 2.08V22c0 .29.2.63.77.52A11.1 11.1 0 0 0 12 .9Z"/></svg>
+          </a>
+          <a class="social-link" href="https://www.linkedin.com/in/prachi-jamgaonkarjfd" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14ZM8.34 18V9.75H5.6V18h2.74ZM6.97 8.62a1.59 1.59 0 1 0 0-3.18 1.59 1.59 0 0 0 0 3.18ZM18.4 18v-4.52c0-2.42-1.29-3.55-3.01-3.55-1.39 0-2.01.76-2.36 1.3V9.75h-2.74V18h2.74v-4.09c0-1.08.2-2.13 1.55-2.13 1.33 0 1.35 1.24 1.35 2.2V18h2.47Z"/></svg>
+          </a>
+        </nav>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
+      <section aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Technical skills</h2>
+        <div class="skills">
+          <span class="skill">Next.js</span>
+          <span class="skill">Node.js</span>
+          <span class="skill">PostgreSQL</span>
+        </div>
+      </section>
+      <p class="note">Full Stack Developer with 2+ years of experience building multi-tenant SaaS platforms and real-time data pipelines for manufacturing and AI video analytics, from database design to live dashboards and deployment.</p>
+
+      <section class="contact" aria-label="Contact">
+        <button class="contact-toggle" id="contact-toggle" type="button" aria-controls="back">Contact me</button>
+      </section>
+    </div>
+  </main>
+
+  <section class="profile-card back" id="back" aria-labelledby="contact-title" aria-hidden="true" inert>
+    <div class="card-top short" aria-hidden="true"></div>
+    <div class="back-content">
+      <div class="back-head">
+        <h2 id="contact-title">Contact me</h2>
+        <button class="back-btn" id="flip-back" type="button">Back to card</button>
+      </div>
+    <form class="contact-form" id="contact-form" novalidate>
+      <div class="field">
+        <label for="contact-name">Name <span class="req" aria-hidden="true">*</span></label>
+        <input id="contact-name" required name="name" type="text" autocomplete="name" aria-describedby="name-error">
+        <p class="field-error" id="name-error"></p>
+      </div>
+      <div class="field">
+        <label for="contact-email">Email <span class="req" aria-hidden="true">*</span></label>
+        <input id="contact-email" required name="email" type="email" autocomplete="email" aria-describedby="email-error">
+        <p class="field-error" id="email-error"></p>
+      </div>
+      <div class="field">
+        <label for="contact-message">Message <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="contact-message" required name="message" aria-describedby="message-error"></textarea>
+        <p class="field-error" id="message-error"></p>
+      </div>
+      <button class="send-btn" id="send-btn" type="submit" disabled>Send</button>
+    </form>
+    </div>
+    <div class="success-popup" id="contact-thanks" role="status" aria-live="polite" hidden>
+      <div class="success-box"><span class="success-check" aria-hidden="true">✓</span>Message sent! Thank you for reaching out.</div>
+    </div>
+  </section>
+   </div>
+  </div>
+
+  <script>
+    const toggle = document.querySelector("#theme-toggle");
+    const icon = toggle.querySelector(".theme-icon");
+
+    // Contact form: flip to the back, validate, then show a short success message
+    let thanksTimer;
+    const contactToggle = document.querySelector("#contact-toggle");
+    const contactForm = document.querySelector("#contact-form");
+    const thanks = document.querySelector("#contact-thanks");
+    const fields = {
+      name: { input: document.querySelector("#contact-name"), error: document.querySelector("#name-error") },
+      email: { input: document.querySelector("#contact-email"), error: document.querySelector("#email-error") },
+      message: { input: document.querySelector("#contact-message"), error: document.querySelector("#message-error") }
+    };
+    const sendButton = document.querySelector("#send-btn");
+
+    const cardInner = document.querySelector("#card-inner");
+    const front = document.querySelector("#front");
+    const back = document.querySelector("#back");
+    const flipBack = document.querySelector("#flip-back");
+
+    function setFlipped(flipped) {
+      cardInner.classList.toggle("flipped", flipped);
+      front.inert = flipped;
+      back.inert = !flipped;
+      front.setAttribute("aria-hidden", String(flipped));
+      back.setAttribute("aria-hidden", String(!flipped));
+      if (flipped) {
+        thanks.hidden = true;
+        fields.name.input.focus({ preventScroll: true });
+      } else {
+        // Start fresh next time: clear the fields and any error messages
+        contactForm.reset();
+        Object.values(fields).forEach(({ input, error }) => {
+          error.textContent = "";
+          input.setAttribute("aria-invalid", "false");
+        });
+        sendButton.disabled = true;
+        contactToggle.focus({ preventScroll: true });
+      }
+    }
+
+    contactToggle.addEventListener("click", () => setFlipped(true));
+    flipBack.addEventListener("click", () => setFlipped(false));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && cardInner.classList.contains("flipped")) setFlipped(false);
+    });
+
+    function validate(field, text) {
+      const { input, error } = fields[field];
+      const value = input.value.trim();
+      let message = "";
+      if (!value) message = "Please enter your " + text + ".";
+      else if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) message = "Please enter a valid email address.";
+      else if (field === "message" && value.length < 10) message = "Please write at least 10 characters.";
+      error.textContent = message;
+      input.setAttribute("aria-invalid", String(Boolean(message)));
+      return !message;
+    }
+    function updateSendState() {
+      sendButton.disabled = !Object.entries(fields).every(([field, { input }]) => {
+        const value = input.value.trim();
+        if (!value) return false;
+        if (field === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+        if (field === "message") return value.length >= 10;
+        return true;
+      });
+    }
+
+    // Validate on every input so errors appear and clear immediately.
+    Object.entries(fields).forEach(([field, { input }]) => {
+      input.addEventListener("input", () => {
+        validate(field, field);
+        updateSendState();
+      });
+    });
+
+    contactForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      thanks.hidden = true;
+      const results = [validate("name", "name"), validate("email", "email"), validate("message", "message")];
+      if (results.includes(false)) {
+        const firstBad = Object.values(fields).find(({ input }) => input.getAttribute("aria-invalid") === "true");
+        firstBad.input.focus();
+        return;
+      }
+      // Show the popup on the back for 2 seconds, then flip to the front
+      thanks.hidden = false;
+      clearTimeout(thanksTimer);
+      thanksTimer = setTimeout(() => {
+        thanks.hidden = true;
+        setFlipped(false);
+      }, 2000);
+    });
+
+    toggle.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      toggle.setAttribute("aria-pressed", String(isDark));
+      toggle.setAttribute("aria-label", isDark ? "Light mode" : "Dark mode");
+      icon.textContent = isDark ? "☀" : "☾";
+    });
+  </script>
+</body>
+</html>
