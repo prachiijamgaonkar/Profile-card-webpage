@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f6fb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%236658e8'/%3E%3Ccircle cx='32' cy='23' r='11' fill='white'/%3E%3Cpath d='M12 58c0-12 9-21 20-21s20 9 20 21' fill='white'/%3E%3C/svg%3E">
   <title>Personal Profile Card</title>
   <style>
     :root {
@@ -221,7 +222,7 @@
     .field input:focus, .field textarea:focus { border-color: var(--accent); outline: none; box-shadow: none; }
     .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--border); outline: none; box-shadow: none; }
     .field input[aria-invalid="true"]:focus, .field textarea[aria-invalid="true"]:focus { border-color: var(--accent); }
-    .field-error { min-height: 1em; margin: 0; color: #d93a4a; font-size: 0.78rem; }
+    .field-error { min-height: 1.2em; margin: 0; color: #d93a4a; font-size: 0.78rem; line-height: 1.2em; }
     body.dark .field-error { color: #ff8a96; }
 
     .send-btn {
@@ -380,17 +381,22 @@
       const value = input.value.trim();
       let message = "";
       if (!value) message = "Please enter your " + text + ".";
-      else if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) message = "Please enter a valid email address.";
+      else if (field === "email" && !isValidEmail(value)) message = "Please enter a valid email address.";
       else if (field === "message" && value.length < 10) message = "Please write at least 10 characters.";
       error.textContent = message;
       input.setAttribute("aria-invalid", String(Boolean(message)));
       return !message;
     }
+    function isValidEmail(value) {
+      const at = value.indexOf("@");
+      const dot = value.lastIndexOf(".");
+      return at > 0 && at === value.lastIndexOf("@") && dot > at + 1 && dot < value.length - 1 && !/[\s<>]/.test(value);
+    }
     function updateSendState() {
       sendButton.disabled = !Object.entries(fields).every(([field, { input }]) => {
         const value = input.value.trim();
         if (!value) return false;
-        if (field === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+        if (field === "email") return isValidEmail(value);
         if (field === "message") return value.length >= 10;
         return true;
       });
